@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: 20
+          - os: ubuntu-latest
+            node: 24
+          - os: macos-latest
+            node: 24
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: lint
+        run: npm run lint
+      - name: test
+        run: npm test
+      - name: smoke
+        run: |
+          node dist/src/bin.js --help
+          node dist/src/bin.js doctor
+          FUMES_DEMO=1 node dist/src/bin.js
+          FUMES_DEMO=1 node dist/src/bin.js --json > /dev/null
+          set +e; FUMES_DEMO=1 node dist/src/bin.js watch --warn 80; code=$?; set -e
+          test "$code" -eq 2
+      - name: package contents
+        run: npm pack --dry-run

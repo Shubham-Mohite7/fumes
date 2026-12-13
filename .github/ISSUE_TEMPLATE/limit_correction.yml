@@ -1,0 +1,25 @@
+name: Limit correction
+description: A free-tier limit in fumes is wrong, missing or out of date
+labels: [limits]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider and meter
+      placeholder: e.g. Vercel, Fast Data Transfer
+    validations:
+      required: true
+  - type: input
+    id: value
+    attributes:
+      label: Correct limit
+      placeholder: e.g. 100 GB per month
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link to the provider's own pricing or limits page that states it.
+    validations:
+      required: true

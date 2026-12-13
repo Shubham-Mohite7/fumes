@@ -1,0 +1,29 @@
+name: Bug report
+description: fumes showed something wrong or failed
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. Remove project names or IDs you don't want public. fumes never prints tokens, but double-check anything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and the output you got.
+      render: console
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Paste `fumes --version`, `node --version` and the output of `fumes doctor`.
+      render: console
+    validations:
+      required: true

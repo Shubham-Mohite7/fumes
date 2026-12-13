@@ -1,0 +1,28 @@
+name: New provider
+description: Ask fumes to cover another platform's free tier
+labels: [provider, enhancement]
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider
+      placeholder: e.g. Netlify, Neon, Render, GitHub Actions minutes
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Usage API
+      description: The API that returns usage for a free account, with a docs link and a sample response if you have one.
+      render: console
+  - type: input
+    id: limits
+    attributes:
+      label: Free-tier limits page
+      description: Where the provider lists its free limits.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to implement this myself (see CONTRIBUTING.md, "Adding a provider")
