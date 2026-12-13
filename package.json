@@ -1,0 +1,50 @@
+{
+  "name": "fumes",
+  "version": "0.1.0",
+  "description": "See how much of each free tier your side projects have used across Vercel, Supabase and Cloudflare, and when each one runs out.",
+  "homepage": "https://github.com/SujalXplores/fumes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SujalXplores/fumes.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SujalXplores/fumes/issues"
+  },
+  "type": "module",
+  "bin": {
+    "fumes": "dist/src/bin.js"
+  },
+  "files": [
+    "dist/src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').cpSync('src/limits','dist/src/limits',{recursive:true})\"",
+    "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "prepublishOnly": "npm run lint && npm test",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "free-tier",
+    "usage",
+    "quota",
+    "vercel",
+    "supabase",
+    "cloudflare",
+    "cli",
+    "side-projects",
+    "indie-hackers"
+  ],
+  "license": "MIT",
+  "author": "Sujal",
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^5.9.3"
+  }
+}
