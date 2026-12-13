@@ -14,3 +14,8 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+    ignore:
+      # Types must match the oldest supported Node (see engines), so they
+      # are bumped by hand when that changes.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
