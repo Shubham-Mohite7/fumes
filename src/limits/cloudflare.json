@@ -1,0 +1,19 @@
+{
+  "provider": "cloudflare",
+  "plan": "Workers Free",
+  "matchNote": "Rows are matched on ServiceFamilyName plus words in ServiceName and the unit. The only documented example row is ServiceName 'Workers Standard' in family 'Workers', so these rules are unconfirmed against a real free account.",
+  "meters": [
+    { "id": "workers-requests", "name": "Workers Requests", "match": { "family": ["Workers"], "unitKind": "count" }, "limit": 100000, "unit": "count", "period": "day", "aggregate": "sum", "source": "https://developers.cloudflare.com/workers/platform/pricing/", "checked": "2026-12-13" },
+    { "id": "kv-reads", "name": "KV Reads", "match": { "family": ["Workers KV", "KV"], "nameIncludes": ["read"], "unitKind": "count" }, "limit": 100000, "unit": "count", "period": "day", "aggregate": "sum", "source": "https://developers.cloudflare.com/workers/platform/pricing/", "checked": "2026-12-13" },
+    { "id": "kv-writes", "name": "KV Writes", "match": { "family": ["Workers KV", "KV"], "nameIncludes": ["write"], "unitKind": "count" }, "limit": 1000, "unit": "count", "period": "day", "aggregate": "sum", "source": "https://developers.cloudflare.com/workers/platform/pricing/", "checked": "2026-12-13" },
+    { "id": "kv-deletes", "name": "KV Deletes", "match": { "family": ["Workers KV", "KV"], "nameIncludes": ["delete"], "unitKind": "count" }, "limit": 1000, "unit": "count", "period": "day", "aggregate": "sum", "source": "https://developers.cloudflare.com/workers/platform/pricing/", "checked": "2026-12-13" },
+    { "id": "kv-lists", "name": "KV Lists", "match": { "family": ["Workers KV", "KV"], "nameIncludes": ["list"], "unitKind": "count" }, "limit": 1000, "unit": "count", "period": "day", "aggregate": "sum", "source": "https://developers.cloudflare.com/workers/platform/pricing/", "checked": "2026-12-13" },
+    { "id": "kv-storage", "name": "KV Storage", "match": { "family": ["Workers KV", "KV"], "nameIncludes": ["stor"], "unitKind": "GB" }, "limit": 1, "unit": "GB", "period": "total", "aggregate": "level", "source": "https://developers.cloudflare.com/workers/platform/pricing/", "checked": "2026-12-13" },
+    { "id": "d1-rows-read", "name": "D1 Rows Read", "match": { "family": ["D1"], "nameIncludes": ["read"], "unitKind": "count" }, "limit": 5000000, "unit": "count", "period": "day", "aggregate": "sum", "source": "https://developers.cloudflare.com/d1/platform/pricing/", "checked": "2026-12-13" },
+    { "id": "d1-rows-written", "name": "D1 Rows Written", "match": { "family": ["D1"], "nameIncludes": ["writ"], "unitKind": "count" }, "limit": 100000, "unit": "count", "period": "day", "aggregate": "sum", "source": "https://developers.cloudflare.com/d1/platform/pricing/", "checked": "2026-12-13" },
+    { "id": "d1-storage", "name": "D1 Storage", "match": { "family": ["D1"], "nameIncludes": ["stor"], "unitKind": "GB" }, "limit": 5, "unit": "GB", "period": "total", "aggregate": "level", "source": "https://developers.cloudflare.com/d1/platform/pricing/", "checked": "2026-12-13" },
+    { "id": "r2-storage", "name": "R2 Storage", "match": { "family": ["R2"], "nameIncludes": ["stor"], "unitKind": "GB-month" }, "limit": 10, "unit": "GB-month", "period": "month", "aggregate": "sum", "source": "https://developers.cloudflare.com/r2/pricing/", "checked": "2026-12-13", "note": "Free tier applies to Standard storage only." },
+    { "id": "r2-class-a", "name": "R2 Class A Ops", "match": { "family": ["R2"], "nameIncludes": ["class a"], "unitKind": "count" }, "limit": 1000000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://developers.cloudflare.com/r2/pricing/", "checked": "2026-12-13" },
+    { "id": "r2-class-b", "name": "R2 Class B Ops", "match": { "family": ["R2"], "nameIncludes": ["class b"], "unitKind": "count" }, "limit": 10000000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://developers.cloudflare.com/r2/pricing/", "checked": "2026-12-13" }
+  ]
+}

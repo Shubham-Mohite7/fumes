@@ -1,0 +1,12 @@
+{
+  "provider": "supabase",
+  "plan": "Free",
+  "matchNote": "The Management API does not expose free-plan usage meters such as database size or egress, so fumes reports project status and API request counts only.",
+  "pausing": {
+    "inactivityDays": 7,
+    "rule": "Free Plan projects that show low activity over a 7-day period are paused. No numeric threshold is published.",
+    "source": "https://supabase.com/docs/guides/platform/free-project-pausing",
+    "checked": "2026-12-13"
+  },
+  "meters": []
+}

@@ -1,0 +1,24 @@
+{
+  "provider": "vercel",
+  "plan": "Hobby",
+  "matchNote": "Rows are matched on ServiceName. Names are the Hobby table's resource names; only 'Edge Requests' has been seen in a documented charges example.",
+  "meters": [
+    { "id": "fast-data-transfer", "name": "Fast Data Transfer", "match": { "service": ["Fast Data Transfer"] }, "limit": 100, "unit": "GB", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "fast-origin-transfer", "name": "Fast Origin Transfer", "match": { "service": ["Fast Origin Transfer"] }, "limit": 10, "unit": "GB", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "cdn-requests", "name": "CDN Requests", "match": { "service": ["CDN Requests", "Edge Requests"] }, "limit": 1000000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "active-cpu", "name": "Active CPU", "match": { "service": ["Active CPU"] }, "limit": 4, "unit": "hours", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "provisioned-memory", "name": "Provisioned Memory", "match": { "service": ["Provisioned Memory"] }, "limit": 360, "unit": "GB-hours", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "function-invocations", "name": "Function Invocations", "match": { "service": ["Function Invocations"] }, "limit": 1000000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "image-transformations", "name": "Image Transformations", "match": { "service": ["Image Transformations"] }, "limit": 5000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "image-cache-reads", "name": "Image Cache Reads", "match": { "service": ["Image Cache Reads"] }, "limit": 300000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "image-cache-writes", "name": "Image Cache Writes", "match": { "service": ["Image Cache Writes"] }, "limit": 100000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "global-config-reads", "name": "Global Config Reads", "match": { "service": ["Global Config Reads"] }, "limit": 50000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "global-config-writes", "name": "Global Config Writes", "match": { "service": ["Global Config Writes"] }, "limit": 250, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "web-analytics-events", "name": "Web Analytics Events", "match": { "service": ["Web Analytics Events"] }, "limit": 50000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "speed-insights-events", "name": "Speed Insights Events", "match": { "service": ["Speed Insights Events"] }, "limit": 10000, "unit": "count", "period": "rolling30", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13", "note": "Counted over the last 30 days, shared across the team." },
+    { "id": "workflow-events", "name": "Workflow Events", "match": { "service": ["Workflow Events"] }, "limit": 50000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "workflow-data-written", "name": "Workflow Data Written", "match": { "service": ["Workflow Data Written"] }, "limit": 1, "unit": "GB", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "connect-token-requests", "name": "Connect Token Requests", "match": { "service": ["Connect Token Requests"] }, "limit": 500, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" },
+    { "id": "connect-triggers", "name": "Connect Triggers", "match": { "service": ["Connect Triggers"] }, "limit": 1000, "unit": "count", "period": "month", "aggregate": "sum", "source": "https://vercel.com/docs/plans/hobby", "checked": "2026-12-13" }
+  ]
+}

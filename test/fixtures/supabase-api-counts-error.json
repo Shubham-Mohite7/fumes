@@ -1,0 +1,9 @@
+{
+ "result": [],
+ "error": {
+  "code": 403,
+  "errors": [],
+  "message": "missing analytics_usage_read",
+  "status": "PERMISSION_DENIED"
+ }
+}
