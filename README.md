@@ -1,29 +1,36 @@
-# fumes
+<p align="center">
+  <img src="assets/banner.svg" alt="fumes: see how much free tier your side projects have left, before it runs out" width="100%">
+</p>
 
-**See how much of each free tier your side projects have used on Vercel, Cloudflare and Supabase, and when each one runs out.**
+<p align="center">
+  <a href="https://github.com/SujalXplores/fumes/actions/workflows/ci.yml"><img src="https://github.com/SujalXplores/fumes/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://www.npmjs.com/package/fumes"><img src="https://img.shields.io/npm/v/fumes?color=FFB547&label=npm" alt="npm version"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A520-4ADE80" alt="Node 20 or newer">
+  <img src="https://img.shields.io/badge/dependencies-0-4ADE80" alt="Zero runtime dependencies">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/SujalXplores/fumes?color=8D97AD" alt="MIT license"></a>
+  <a href="https://github.com/SujalXplores/fumes/stargazers"><img src="https://img.shields.io/github/stars/SujalXplores/fumes?style=flat&color=FF6B5A&label=stars" alt="GitHub stars"></a>
+</p>
 
-[Why](#why) · [Install](#install) · [Quick start](#quick-start) · [Commands](#all-commands) · [What it covers](#what-it-covers) · [Agents and cron](#works-with-your-agent-and-cron) · [FAQ](#faq)
+<p align="center">
+  <b>Your side projects run on free tiers. fumes tells you which one is about to run dry.</b><br>
+  One table for Vercel, Cloudflare and Supabase: how much is used, how fast, and what's paused.
+</p>
 
-```
-$ FUMES_DEMO=1 fumes
-fumes · DEMO, sample data · 3 providers · 6 projects · checked 14:02
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-it-covers">What it covers</a> ·
+  <a href="#works-with-your-agent-and-cron">Agents and cron</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="#contributors">Contributors</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-  provider    project                 meter                 used of free     at this pace
-  vercel      sample-image-editor +1  Fast Data Transfer    ▓▓▓▓▓▓▓░░░  71%  full in ~6 days
-  vercel      sample-image-editor +2  CDN Requests          ▓▓▓▓▓░░░░░  48%  resets at period end
-  vercel      sample-image-editor     Function Invocations  ▓▓▓░░░░░░░  34%  resets at period end
-  cloudflare  account                 Workers Requests/day  ▓▓▓▓▓▓▓▓▓░  92%  resets 00:00 UTC
-  cloudflare  account                 D1 Rows Read/day      ▓░░░░░░░░░  12%  resets 00:00 UTC
-  cloudflare  account                 R2 Class B Ops        ▓▓░░░░░░░░  23%  resets at period end
-  supabase    sample-habit-tracker    status                active           1,284 API requests in 7d
-  supabase    sample-blog-comments    status                PAUSED           paused, resume it in the dashboard
-  supabase    sample-landing          status                active           0 API requests in 7d, may pause
-  + 1 more meter with no known free limit (listed in --json)
+<p align="center">
+  <img src="assets/demo.svg" alt="Terminal demo: npx fumes shows free-tier usage per provider with bars and a pace column, then fumes watch exits 2 when a meter passes 80 percent" width="900">
+</p>
 
-  3 warnings · 1 paused · fumes --json for agents and cron
-```
-
-This output is sample data from demo mode. Every name and number in it is made up.
+<p align="center"><sub>Sample data from demo mode (<code>FUMES_DEMO=1</code>). Every name and number in it is made up.</sub></p>
 
 ## Why
 
@@ -51,12 +58,17 @@ npm install -g fumes
 npx fumes --help
 ```
 
+Straight from GitHub (builds on install):
+
+```sh
+npx github:SujalXplores/fumes --help
+```
+
 From source:
 
 ```sh
-git clone <this repo> && cd fumes
+git clone https://github.com/SujalXplores/fumes && cd fumes
 npm install
-npm run build
 node dist/src/bin.js --help
 ```
 
@@ -183,19 +195,28 @@ No. fumes talks only to the provider APIs listed above. There is no telemetry.
 
 </details>
 
+## Contributors
+
+Thanks to everyone who has helped build fumes. Your avatar joins this wall automatically when your first pull request is merged.
+
+<a href="https://github.com/SujalXplores/fumes/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=SujalXplores/fumes" alt="People who have contributed to fumes">
+</a>
+
 ## Contributing
 
-Issues and pull requests are welcome. To work on it:
+The easiest first contribution is a limit: if a free tier changed, fix the number in `src/limits/` and link the provider's page. Adding a provider is usually one file plus fixtures. [CONTRIBUTING.md](CONTRIBUTING.md) walks through both, and the [good first issues](https://github.com/SujalXplores/fumes/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are a good place to start.
 
 ```sh
+git clone https://github.com/SujalXplores/fumes && cd fumes
 npm install
-npm test        # builds, then runs node --test
-npm run lint    # tsc --noEmit
-FUMES_DEMO=1 node dist/src/bin.js
+npm test        # builds, then runs node --test against recorded fixtures
 ```
 
-Tests run against recorded fixtures in `test/fixtures/`, so you do not need any accounts.
+## Like it?
+
+If fumes caught a free tier before it ran dry, [give it a star ⭐](https://github.com/SujalXplores/fumes/stargazers). It helps other people find it.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © Sujal
