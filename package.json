@@ -25,7 +25,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node -e \"require('fs').cpSync('src/limits','dist/src/limits',{recursive:true})\"",
-    "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
+    "test": "npm run build && node scripts/run-tests.mjs",
     "lint": "tsc --noEmit -p tsconfig.json",
     "prepublishOnly": "npm run lint && npm test",
     "prepare": "npm run build"
