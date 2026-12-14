@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { main, type Io } from "../src/cli.js";
+import { PROVIDER_IDS } from "../src/types.js";
 import { CF_ACCOUNT, CF_TOKEN, fakeFetch, fixture, NOW, SB_TOKEN, VERCEL_TOKEN, type Route } from "./helpers.js";
 
 const ALL_ENV = {
@@ -191,4 +193,52 @@ test("demo mode prints sample data through the real parsers and says so", async 
   assert.match(out, /sample-image-editor/);
   assert.match(out, /PAUSED/);
   assert.doesNotMatch(out, /not checked/);
+});
+
+test("completion scripts include every flag from --help, commands, and providers", async () => {
+  const help = await run(["--help"]);
+  assert.equal(help.code, 0);
+
+  const optionsBlock = help.out.split("\nOptions\n")[1]?.split("\nExit codes\n")[0] ?? "";
+  const longFlags = [...optionsBlock.matchAll(/--([a-z-]+)/g)].map((m) => m[1]!);
+  const shortFlags = [...optionsBlock.matchAll(/(?:^|\s)-([a-z]),/g)].map((m) => m[1]!);
+  assert.ok(longFlags.length >= 6);
+  assert.ok(shortFlags.length >= 2);
+
+  for (const shell of ["bash", "zsh", "fish"] as const) {
+    const r = await run(["completion", shell]);
+    assert.equal(r.code, 0, `completion ${shell} failed: ${r.err}`);
+    for (const cmd of ["watch", "doctor", "completion"]) {
+      assert.ok(r.out.includes(cmd), `${shell} completion missing command ${cmd}`);
+    }
+    for (const provider of PROVIDER_IDS) {
+      assert.ok(r.out.includes(provider), `${shell} completion missing provider ${provider}`);
+    }
+    for (const flag of longFlags) {
+      if (shell === "fish") {
+        assert.ok(r.out.includes(`-l ${flag}`), `fish completion missing -l ${flag}`);
+      } else {
+        assert.ok(r.out.includes(`--${flag}`), `${shell} completion missing --${flag}`);
+      }
+    }
+    for (const short of shortFlags) {
+      if (shell === "fish") {
+        assert.ok(r.out.includes(`-s ${short}`), `fish completion missing -s ${short}`);
+      } else {
+        assert.ok(r.out.includes(`-${short}`), `${shell} completion missing -${short}`);
+      }
+    }
+
+    if (shell === "bash" || shell === "zsh") {
+      const check = spawnSync(shell, ["-n"], { input: r.out, encoding: "utf8" });
+      if (check.error && (check.error as NodeJS.ErrnoException).code === "ENOENT") continue;
+      assert.equal(check.status, 0, `${shell} -n failed: ${check.stderr}`);
+    }
+  }
+});
+
+test("completion rejects missing, unknown, or extra arguments", async () => {
+  assert.equal((await run(["completion"])).code, 1);
+  assert.equal((await run(["completion", "tcsh"])).code, 1);
+  assert.equal((await run(["completion", "bash", "extra"])).code, 1);
 });

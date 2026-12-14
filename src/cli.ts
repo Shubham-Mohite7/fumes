@@ -25,12 +25,60 @@ export function version(): string {
   return pkg.version;
 }
 
+export interface FlagDef {
+  name: string;
+  type: "boolean" | "string";
+  short?: string;
+  arg?: string;
+  description: string;
+  values?: readonly string[];
+}
+
+export const COMMANDS = [
+  { name: "watch", usage: "fumes watch [provider]", description: "single check for cron; exit 2 if a meter is past --warn" },
+  { name: "doctor", usage: "fumes doctor", description: "show which providers are configured and reachable" },
+  { name: "completion", usage: "fumes completion <shell>", description: "print shell completion script (bash, zsh, fish)" },
+] as const;
+
+export const SHELLS = ["bash", "zsh", "fish"] as const;
+export type Shell = (typeof SHELLS)[number];
+
+export const FLAGS: readonly FlagDef[] = [
+  { name: "json", type: "boolean", description: "print JSON instead of a table" },
+  { name: "since", type: "string", arg: "<Nd>", description: "days of history used for the pace, default 7d" },
+  { name: "sort", type: "string", arg: "used", description: "order rows by percent used, highest first (table only)", values: ["used"] },
+  { name: "warn", type: "string", arg: "<pct>", description: "warning threshold in percent, default 80" },
+  { name: "no-color", type: "boolean", description: "plain output (NO_COLOR is respected too)" },
+  { name: "help", type: "boolean", short: "h", description: "show this help" },
+  { name: "version", type: "boolean", short: "v", description: "show the version" },
+];
+
+const PARSE_OPTIONS = Object.fromEntries(
+  FLAGS.map((f) => [f.name, f.short ? { type: f.type, short: f.short } : { type: f.type }]),
+);
+
+function formatHelpUsage(): string {
+  const rows = [
+    { usage: "fumes [provider]", description: "check every configured provider, or just one" },
+    ...COMMANDS.map((c) => ({ usage: c.usage, description: c.description })),
+  ];
+  const width = Math.max(...rows.map((r) => r.usage.length));
+  return rows.map((r) => `  ${r.usage.padEnd(width + 4)}${r.description}`).join("\n");
+}
+
+function formatHelpOptions(): string {
+  const labels = FLAGS.map((f) => {
+    const long = f.arg ? `--${f.name} ${f.arg}` : `--${f.name}`;
+    return f.short ? `-${f.short}, ${long}` : long;
+  });
+  const width = Math.max(...labels.map((l) => l.length));
+  return FLAGS.map((f, i) => `  ${labels[i]!.padEnd(width + 3)}${f.description}`).join("\n");
+}
+
 export const HELP = `fumes: how much of each free tier your side projects have used
 
 Usage
-  fumes [provider]            check every configured provider, or just one
-  fumes watch [provider]      single check for cron; exit 2 if a meter is past --warn
-  fumes doctor                show which providers are configured and reachable
+${formatHelpUsage()}
 
 Providers
   vercel        FUMES_VERCEL_TOKEN, optional FUMES_VERCEL_TEAM (team ID or slug)
@@ -38,13 +86,7 @@ Providers
   supabase      FUMES_SUPABASE_TOKEN (personal access token)
 
 Options
-  --json          print JSON instead of a table
-  --since <Nd>    days of history used for the pace, default 7d
-  --sort used     order rows by percent used, highest first (table only)
-  --warn <pct>    warning threshold in percent, default 80
-  --no-color      plain output (NO_COLOR is respected too)
-  -h, --help      show this help
-  -v, --version   show the version
+${formatHelpOptions()}
 
 Exit codes
   0  checked, nothing past the threshold
@@ -55,6 +97,168 @@ Exit codes
 Tokens are read from the environment and only sent to the provider they belong to.
 Try it without accounts: FUMES_DEMO=1 fumes
 `;
+
+function escSingle(s: string): string {
+  return s.replace(/'/g, `'\\''`);
+}
+
+function escFish(s: string): string {
+  return s.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
+
+export function completionScript(shell: Shell): string {
+  const providers = PROVIDER_IDS.join(" ");
+  const commands = COMMANDS.map((c) => c.name).join(" ");
+  const shells = SHELLS.join(" ");
+  const allFlags = FLAGS.flatMap((f) => (f.short ? [`-${f.short}`, `--${f.name}`] : [`--${f.name}`])).join(" ");
+  const stringFlags = FLAGS.filter((f) => f.type === "string").map((f) => `--${f.name}`);
+
+  if (shell === "bash") {
+    const valuedCases = FLAGS.filter((f) => f.values?.length)
+      .map((f) => `    --${f.name})\n      COMPREPLY=( $(compgen -W "${f.values!.join(" ")}" -- "$cur") )\n      return\n      ;;`)
+      .join("\n");
+    const freeStringFlags = FLAGS.filter((f) => f.type === "string" && !f.values?.length)
+      .map((f) => `--${f.name}`)
+      .join("|");
+
+    return `_fumes() {
+  local cur prev first i word skip
+  cur="\${COMP_WORDS[COMP_CWORD]}"
+  prev=""
+  if [ "$COMP_CWORD" -gt 0 ]; then
+    prev="\${COMP_WORDS[COMP_CWORD-1]}"
+  fi
+
+  case "$prev" in
+${valuedCases}
+    ${freeStringFlags})
+      return
+      ;;
+  esac
+
+  if [[ "$cur" == -* ]]; then
+    COMPREPLY=( $(compgen -W "${allFlags}" -- "$cur") )
+    return
+  fi
+
+  first=""
+  skip=0
+  for (( i = 1; i < COMP_CWORD; i++ )); do
+    word="\${COMP_WORDS[i]}"
+    if [ "$skip" -eq 1 ]; then
+      skip=0
+      continue
+    fi
+    case "$word" in
+      ${stringFlags.join("|")}) skip=1 ;;
+      -*) ;;
+      *) first="$word"; break ;;
+    esac
+  done
+
+  case "$first" in
+    watch)
+      COMPREPLY=( $(compgen -W "${providers}" -- "$cur") )
+      ;;
+    completion)
+      COMPREPLY=( $(compgen -W "${shells}" -- "$cur") )
+      ;;
+    doctor)
+      COMPREPLY=()
+      ;;
+    "")
+      COMPREPLY=( $(compgen -W "${commands} ${providers}" -- "$cur") )
+      ;;
+    *)
+      COMPREPLY=()
+      ;;
+  esac
+}
+complete -F _fumes fumes
+`;
+  }
+
+  if (shell === "zsh") {
+    const cmdLines = COMMANDS.map((c) => `    '${c.name}:${escSingle(c.description)}'`).join("\n");
+    const flagLines = FLAGS.map((f) => {
+      const desc = escSingle(f.description.replace(/\[/g, "\\[").replace(/\]/g, "\\]"));
+      const argSpec = f.values?.length
+        ? `:${f.name}:(${f.values.join(" ")})`
+        : f.type === "string"
+          ? `:${f.arg ?? f.name}:`
+          : "";
+      if (f.short) {
+        return `    '(-${f.short} --${f.name})'{-${f.short},--${f.name}}'[${desc}]${argSpec}'`;
+      }
+      return `    '--${f.name}[${desc}]${argSpec}'`;
+    }).join("\n");
+
+    return `#compdef fumes
+
+_fumes() {
+  local -a commands providers shells flags
+  commands=(
+${cmdLines}
+  )
+  providers=(${providers})
+  shells=(${shells})
+  flags=(
+${flagLines}
+  )
+
+  _arguments -C \\
+    $flags \\
+    '1:command or provider:->first' \\
+    '2:argument:->second' \\
+    '*::arg:->rest'
+
+  case "$state" in
+    first)
+      _describe -t commands 'command' commands
+      _describe -t providers 'provider' providers
+      ;;
+    second)
+      case "$words[2]" in
+        watch)
+          _describe -t providers 'provider' providers
+          ;;
+        completion)
+          _describe -t shells 'shell' shells
+          ;;
+      esac
+      ;;
+  esac
+}
+
+if [ "$funcstack[1]" = "_fumes" ]; then
+  _fumes "$@"
+else
+  compdef _fumes fumes
+fi
+`;
+  }
+
+  const fishCommands = COMMANDS.map(
+    (c) => `complete -c fumes -n '__fish_use_subcommand' -a '${c.name}' -d '${escFish(c.description)}'`,
+  ).join("\n");
+  const fishFlags = FLAGS.map((f) => {
+    const parts = ["complete -c fumes"];
+    if (f.short) parts.push(`-s ${f.short}`);
+    parts.push(`-l ${f.name}`);
+    if (f.type === "string") parts.push("-r");
+    if (f.values?.length) parts.push(`-a '${f.values.join(" ")}'`);
+    parts.push(`-d '${escFish(f.description)}'`);
+    return parts.join(" ");
+  }).join("\n");
+
+  return `complete -c fumes -f
+${fishCommands}
+complete -c fumes -n '__fish_use_subcommand' -a '${providers}' -d 'Provider'
+complete -c fumes -n '__fish_seen_subcommand_from watch' -a '${providers}' -d 'Provider'
+complete -c fumes -n '__fish_seen_subcommand_from completion' -a '${shells}' -d 'Shell'
+${fishFlags}
+`;
+}
 
 class UsageError extends Error {}
 
@@ -82,7 +286,7 @@ function parseSort(v: string | undefined): SortMode {
 function parseProvider(v: string | undefined): ProviderId | undefined {
   if (v === undefined) return undefined;
   if ((PROVIDER_IDS as readonly string[]).includes(v)) return v as ProviderId;
-  throw new UsageError(`unknown provider or command "${v}". Try: ${PROVIDER_IDS.join(", ")}, watch, doctor`);
+  throw new UsageError(`unknown provider or command "${v}". Try: ${PROVIDER_IDS.join(", ")}, ${COMMANDS.map((c) => c.name).join(", ")}`);
 }
 
 function toJson(reports: ProviderReport[], extra: Record<string, unknown>): string {
@@ -132,20 +336,14 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
   let values: { json?: boolean; since?: string; sort?: string; warn?: string; help?: boolean; version?: boolean; "no-color"?: boolean };
   let positionals: string[];
   try {
-    ({ values, positionals } = parseArgs({
+    const parsed = parseArgs({
       args: argv,
       allowPositionals: true,
       strict: true,
-      options: {
-        json: { type: "boolean" },
-        since: { type: "string" },
-        sort: { type: "string" },
-        warn: { type: "string" },
-        help: { type: "boolean", short: "h" },
-        version: { type: "boolean", short: "v" },
-        "no-color": { type: "boolean" },
-      },
-    }));
+      options: PARSE_OPTIONS,
+    });
+    values = parsed.values as typeof values;
+    positionals = parsed.positionals;
   } catch (e) {
     io.err(`fumes: ${e instanceof Error ? e.message : String(e)}\nRun fumes --help for usage.\n`);
     return EXIT.usage;
@@ -167,6 +365,15 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
 
   try {
     const [first, second, ...rest] = positionals;
+    if (first === "completion") {
+      if (rest.length > 0) throw new UsageError(`unexpected argument "${rest[0]}"`);
+      if (!second) throw new UsageError(`completion expects a shell: ${SHELLS.join(", ")}`);
+      if (!(SHELLS as readonly string[]).includes(second)) {
+        throw new UsageError(`unknown shell "${second}". Try: ${SHELLS.join(", ")}`);
+      }
+      io.out(completionScript(second as Shell));
+      return EXIT.ok;
+    }
     if (first === "doctor") {
       if (second !== undefined) throw new UsageError("doctor takes no arguments");
       return await doctor(cfg, { now, fetch: fetchFn, io, json });

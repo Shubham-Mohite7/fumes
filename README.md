@@ -72,6 +72,21 @@ npm install
 node dist/src/bin.js --help
 ```
 
+### Shell completions
+
+Generate completion scripts for `bash`, `zsh`, or `fish`:
+
+```sh
+# bash (~/.bashrc)
+source <(fumes completion bash)
+
+# zsh (~/.zshrc)
+source <(fumes completion zsh)
+
+# fish (~/.config/fish/config.fish)
+fumes completion fish | source
+```
+
 ## Quick start
 
 Try it with sample data first:
@@ -103,6 +118,7 @@ Providers without a token are skipped.
 fumes [provider]            check every configured provider, or just one
 fumes watch [provider]      single check for cron; exit 2 if a meter is past --warn
 fumes doctor                show which providers are configured and reachable
+fumes completion <shell>    print shell completion script (bash, zsh, fish)
 
 --json          print JSON instead of a table
 --since <Nd>    days of history used for the pace, default 7d
