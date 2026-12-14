@@ -156,10 +156,22 @@ test("doctor reports reachability without showing tokens", async () => {
 
 test("bad arguments exit 1", async () => {
   assert.equal((await run(["--since", "week"])).code, 1);
+  assert.equal((await run(["--sort", "nope"])).code, 1);
   assert.equal((await run(["--warn", "-5"])).code, 1);
   assert.equal((await run(["heroku"])).code, 1);
   assert.equal((await run(["--bogus"])).code, 1);
   assert.equal((await run(["vercel", "extra"])).code, 1);
+});
+
+test("--sort used orders rows by percent used highest first via CLI", async () => {
+  const r = await run(["--sort", "used"]);
+  assert.equal(r.code, 0);
+  const rows = r.out.split("\n").filter((l) => /^\s+(vercel|cloudflare|supabase)\s+/.test(l));
+  assert.match(rows[0]!, /Workers Requests\/day.*92%/);
+  assert.match(rows[1]!, /Fast Data Transfer.*54%/);
+  assert.match(rows[2]!, /R2 Class A Ops.*30%/);
+  assert.match(rows[3]!, /CDN Requests.*24%/);
+  assert.match(rows[4]!, /^  supabase/);
 });
 
 test("--help and --version", async () => {

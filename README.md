@@ -106,6 +106,7 @@ fumes doctor                show which providers are configured and reachable
 
 --json          print JSON instead of a table
 --since <Nd>    days of history used for the pace, default 7d
+--sort used     order rows by percent used, highest first
 --warn <pct>    warning threshold in percent, default 80
 --no-color      plain output (NO_COLOR is respected too)
 -h, --help      show help
