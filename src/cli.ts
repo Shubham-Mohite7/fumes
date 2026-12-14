@@ -40,6 +40,7 @@ Providers
 Options
   --json          print JSON instead of a table
   --since <Nd>    days of history used for the pace, default 7d
+  --sort used     order rows by percent used, highest first
   --warn <pct>    warning threshold in percent, default 80
   --no-color      plain output (NO_COLOR is respected too)
   -h, --help      show this help
@@ -70,6 +71,12 @@ function parseWarn(v: string | undefined): number {
   const n = Number(v.trim().replace(/%$/, ""));
   if (!Number.isFinite(n) || n <= 0 || n > 1000) throw new UsageError(`--warn expects a percentage like 80, got "${v}"`);
   return n;
+}
+
+function parseSort(v: string | undefined): "default" | "used" {
+  if (v === undefined) return "default";
+  if (v === "used") return "used";
+  throw new UsageError(`--sort expects "used", got "${v}"`);
 }
 
 function parseProvider(v: string | undefined): ProviderId | undefined {
@@ -122,7 +129,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
   };
   const now = deps.now ?? new Date();
 
-  let values: { json?: boolean; since?: string; warn?: string; help?: boolean; version?: boolean; "no-color"?: boolean };
+  let values: { json?: boolean; since?: string; sort?: string; warn?: string; help?: boolean; version?: boolean; "no-color"?: boolean };
   let positionals: string[];
   try {
     ({ values, positionals } = parseArgs({
@@ -132,6 +139,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
       options: {
         json: { type: "boolean" },
         since: { type: "string" },
+        sort: { type: "string" },
         warn: { type: "string" },
         help: { type: "boolean", short: "h" },
         version: { type: "boolean", short: "v" },
@@ -168,6 +176,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
     const extra = watch ? rest : positionals.slice(1);
     if (extra.length > 0) throw new UsageError(`unexpected argument "${extra[0]}"`);
     const windowDays = parseSince(values.since);
+    const sort = parseSort(values.sort);
     const warnAt = parseWarn(values.warn);
 
     const reports = await runChecks({ config: cfg, fetch: fetchFn, now, windowDays, only });
@@ -188,7 +197,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
     } else if (!watch || code !== EXIT.ok) {
       // watch stays silent when all is well, so cron only mails when something needs a look.
       const color = !values["no-color"] && colorEnabled(env, io.isTTY);
-      io.out(renderTable(reports, { now, warnAt, style: { color }, demo: cfg.demo, timeZone: deps.timeZone }));
+      io.out(renderTable(reports, { now, warnAt, style: { color }, demo: cfg.demo, sort, timeZone: deps.timeZone }));
     }
     return code;
   } catch (e) {

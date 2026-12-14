@@ -71,3 +71,65 @@ test("a provider with no rows says so instead of showing 0%", () => {
   assert.match(out, /cloudflare  no billable usage rows for this period/);
   assert.doesNotMatch(out, /0%/);
 });
+
+test("--sort used orders meters by percent used highest first and keeps supabase status rows at the end", () => {
+  const unknown = {
+    provider: "vercel" as const,
+    meter: "Unknown Limit",
+    project: "site",
+    projects: [{ name: "site", used: 1 }],
+    used: 1,
+    unit: "TB-ish",
+    limit: null,
+    percent: null,
+    period: "month" as const,
+    periodEnd: null,
+    asOf: "2026-12-12",
+    pacePerDay: null,
+    projection: { kind: "unknown" as const, days: null, text: "unit not comparable" },
+    source: "https://vercel.com/docs/plans/hobby",
+  };
+  const meter = (provider: "vercel" | "cloudflare", name: string, percent: number) => ({
+    ...unknown,
+    provider,
+    meter: name,
+    used: percent,
+    unit: "count",
+    limit: 100,
+    percent,
+    projection: { kind: "fine" as const, days: null, text: "fine" },
+  });
+  const reports: ProviderReport[] = [
+    {
+      provider: "vercel",
+      state: "ok",
+      extras: [],
+      projects: [],
+      projectCount: 1,
+      meters: [meter("vercel", "Low Meter", 15), unknown],
+    },
+    {
+      provider: "supabase",
+      state: "ok",
+      extras: [],
+      meters: [],
+      projectCount: 1,
+      projects: [{ provider: "supabase", project: "app-db", ref: "abcdefghijklmnopqrst", status: "active", plan: "free", paused: false, apiRequests7d: 5, detail: "5 API requests in 7d", risk: "low" }],
+    },
+    {
+      provider: "cloudflare",
+      state: "ok",
+      extras: [],
+      projects: [],
+      projectCount: 1,
+      meters: [meter("cloudflare", "High Meter", 92)],
+    },
+  ];
+  const out = renderTable(reports, { ...opts, sort: "used" });
+  const rowLines = out.split("\n").filter((l) => /^\s+(vercel|cloudflare|supabase)\s+/.test(l));
+  assert.equal(rowLines.length, 4);
+  assert.match(rowLines[0]!, /High Meter.*92%/);
+  assert.match(rowLines[1]!, /Low Meter.*15%/);
+  assert.match(rowLines[2]!, /Unknown Limit.*1 TB-ish used/);
+  assert.match(rowLines[3]!, /supabase\s+app-db\s+status/);
+});

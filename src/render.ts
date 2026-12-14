@@ -67,6 +67,8 @@ interface Row {
   usedTone: Tone | null;
   pace: string;
   paceTone: Tone | null;
+  kind: "meter" | "status";
+  percent: number | null;
 }
 
 function meterRow(m: Meter, warnAt: number): Row {
@@ -85,6 +87,8 @@ function meterRow(m: Meter, warnAt: number): Row {
     usedTone: tone(m, warnAt),
     pace: m.projection.text,
     paceTone: paceTone(m.projection.kind),
+    kind: "meter",
+    percent: m.percent,
   };
 }
 
@@ -97,6 +101,8 @@ function statusRow(p: ProjectStatus): Row {
     usedTone: p.paused || p.status === "PAUSING" ? "red" : p.status === "active" ? "green" : "yellow",
     pace: p.detail,
     paceTone: p.risk === "at-risk" ? "yellow" : p.risk === "unknown" || p.risk === "n/a" ? "dim" : null,
+    kind: "status",
+    percent: null,
   };
 }
 
@@ -105,6 +111,7 @@ export interface RenderOptions {
   warnAt: number;
   style: Style;
   demo: boolean;
+  sort?: "default" | "used";
   timeZone?: string;
 }
 
@@ -144,6 +151,16 @@ export function renderTable(reports: ProviderReport[], o: RenderOptions): string
     if (r.meters.length === 0 && r.projects.length === 0) {
       notes.push({ provider: r.provider, text: r.note ?? "nothing to report", tone: "dim" });
     }
+  }
+
+  if (o.sort === "used") {
+    rows.sort((a, b) => {
+      if (a.kind !== b.kind) return a.kind === "status" ? 1 : -1;
+      if (a.percent === null && b.percent === null) return 0;
+      if (a.percent === null) return 1;
+      if (b.percent === null) return -1;
+      return b.percent - a.percent;
+    });
   }
 
   const w = {
