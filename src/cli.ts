@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { ENV_VARS, isConfigured, loadConfig, type Config } from "./config.js";
 import { DEMO_CONFIG, demoFetch } from "./demo.js";
-import { colorEnabled, renderTable } from "./render.js";
+import { colorEnabled, renderTable, type SortMode } from "./render.js";
 import { EXIT, exitCodeFor, runChecks, warningsFor } from "./run.js";
 import { PROVIDER_IDS, type FetchFn, type ProviderId, type ProviderReport } from "./types.js";
 
@@ -40,7 +40,7 @@ Providers
 Options
   --json          print JSON instead of a table
   --since <Nd>    days of history used for the pace, default 7d
-  --sort used     order rows by percent used, highest first
+  --sort used     order rows by percent used, highest first (table only)
   --warn <pct>    warning threshold in percent, default 80
   --no-color      plain output (NO_COLOR is respected too)
   -h, --help      show this help
@@ -73,7 +73,7 @@ function parseWarn(v: string | undefined): number {
   return n;
 }
 
-function parseSort(v: string | undefined): "default" | "used" {
+function parseSort(v: string | undefined): SortMode {
   if (v === undefined) return "default";
   if (v === "used") return "used";
   throw new UsageError(`--sort expects "used", got "${v}"`);

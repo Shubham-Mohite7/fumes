@@ -106,12 +106,14 @@ function statusRow(p: ProjectStatus): Row {
   };
 }
 
+export type SortMode = "default" | "used";
+
 export interface RenderOptions {
   now: Date;
   warnAt: number;
   style: Style;
   demo: boolean;
-  sort?: "default" | "used";
+  sort?: SortMode;
   timeZone?: string;
 }
 

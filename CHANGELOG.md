@@ -15,3 +15,4 @@ All notable changes to this project are documented here. The format follows [Kee
 - `fumes watch --warn <pct>`: single check that exits 2 when a meter passes the threshold.
 - `fumes doctor`: shows which providers are configured and reachable without showing tokens.
 - Demo mode (`FUMES_DEMO=1`) with clearly labelled sample data.
+- `--sort used`: order table rows by percent used, highest first, with Supabase status rows last.
