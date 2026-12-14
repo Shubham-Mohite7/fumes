@@ -166,6 +166,37 @@ Exit codes:
 0 9 * * * FUMES_VERCEL_TOKEN=... fumes watch --warn 80
 ```
 
+### Scheduled GitHub Actions workflow
+
+To get an email from GitHub Actions when a meter crosses `--warn`, drop this into `.github/workflows/fumes-watch.yml` and add tokens for the providers you use under **Settings → Secrets and variables → Actions**.
+
+Use **read-only** tokens (for example, Cloudflare Billing Read or a read-scoped token where supported). Any provider whose secret is unset is skipped.
+
+```yaml
+name: fumes watch
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check free-tier usage
+        env:
+          FUMES_VERCEL_TOKEN: ${{ secrets.FUMES_VERCEL_TOKEN }}
+          FUMES_VERCEL_TEAM: ${{ secrets.FUMES_VERCEL_TEAM }}
+          FUMES_CLOUDFLARE_TOKEN: ${{ secrets.FUMES_CLOUDFLARE_TOKEN }}
+          FUMES_CLOUDFLARE_ACCOUNT: ${{ secrets.FUMES_CLOUDFLARE_ACCOUNT }}
+          FUMES_SUPABASE_TOKEN: ${{ secrets.FUMES_SUPABASE_TOKEN }}
+        run: npx fumes watch --warn 80
+```
+
 ## FAQ
 
 <details>
